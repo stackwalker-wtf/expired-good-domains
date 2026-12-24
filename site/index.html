@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expired Good Domains — 免费原价英文老域名榜单</title>
+  <meta name="description" content="纯 GitHub 全自动免费挖掘：仅限 .com/.net/.org、1-2 个常用英文词、官方注册库确认原价可买、互联网档案馆排雷的过期老域名。" />
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-soft: #f9fafb;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --green: #047857;
+      --green-soft: #ecfdf5;
+      --green-bd: #a7f3d0;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .brand h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+      display: inline-block;
+    }
+    .brand p {
+      margin-top: 6px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .gh-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 9px;
+      transition: border-color 0.15s;
+    }
+    .gh-link:hover { border-color: #9ca3af; }
+
+    /* KPI Strip */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .stat-val.green { color: var(--green); }
+    .stat-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Controls */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .search-input {
+      flex: 1 1 220px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    .seg {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .seg button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    select.ctrl {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .btn-ghost {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-ghost:hover { background: var(--surface-soft); }
+
+    /* Table Card */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-soft);
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #f1f3f5;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #fafbfd; }
+
+    .dom-cell {
+      min-width: 200px;
+    }
+    .dom-btn {
+      border: none;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: left;
+    }
+    .dom-btn:hover { color: var(--accent); text-decoration: underline; }
+    .dom-meta {
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .word-chip {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0 6px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: #374151;
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 38px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .score-high { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-bd); }
+    .score-mid { background: var(--accent-soft); color: var(--accent); border: 1px solid #bfdbfe; }
+    .score-low { background: var(--surface-soft); color: var(--muted); border: 1px solid var(--border); }
+
+    .rank-val {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .rank-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .hist-main {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .hist-title {
+      font-size: 12px;
+      color: var(--muted);
+      max-width: 280px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .act {
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--surface);
+      transition: all 0.14s;
+    }
+    .act:hover { border-color: #9ca3af; background: var(--surface-soft); }
+    .act.buy {
+      background: var(--green-soft);
+      border-color: var(--green-bd);
+      color: var(--green);
+    }
+    .act.buy:hover { background: #d1fae5; }
+
+    /* Pagination & Empty */
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--surface-soft);
+    }
+    .pager-btns { display: flex; gap: 8px; }
+    .pager-btns button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .empty {
+      padding: 56px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .footer {
+      margin-top: 22px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .footer a { color: var(--muted); }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.18s ease;
+      z-index: 99;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 820px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 520px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .wrap { padding: 18px 12px 48px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div class="brand">
+        <h1><span class="live-dot"></span>Expired Good Domains</h1>
+        <p>纯 GitHub 全自动免费筛选 · 仅限 <strong>.com / .net / .org</strong> · 1～2 个常用英文词 · 官方注册库确认原价可买 · 档案馆排雷</p>
+      </div>
+      <a class="gh-link" href="https://github.com/stackwalker-wtf/expired-good-domains" target="_blank" rel="noopener">GitHub 开源仓库 ↗</a>
+    </header>
+
+    <section class="stats">
+      <div class="stat">
+        <div class="stat-label">当前可原价注册</div>
+        <div class="stat-val green" id="statAvail">-</div>
+        <div class="stat-sub" id="statAdded">最近新增 -</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">累计扫描候选</div>
+        <div class="stat-val" id="statScanned">-</div>
+        <div class="stat-sub" id="statRuns">自动运行 - 次</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">已被买走自动下架</div>
+        <div class="stat-val" id="statRemoved">-</div>
+        <div class="stat-sub">每次运行自动复查保鲜</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">最近自动更新</div>
+        <div class="stat-val" id="statUpdated" style="font-size:17px;padding-top:4px;">-</div>
+        <div class="stat-sub" id="statUpdatedSub">每 6 小时自动巡检</div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <input id="searchInput" class="search-input" type="search" placeholder="搜索域名、英文词或历史网站标题..." />
+
+      <div class="seg" id="tldFilter">
+        <button class="active" data-tld="all">全部</button>
+        <button data-tld="com">.com</button>
+        <button data-tld="org">.org</button>
+        <button data-tld="net">.net</button>
+      </div>
+
+      <select id="lenFilter" class="ctrl" title="最大字母长度">
+        <option value="99">全部长度 (5-14)</option>
+        <option value="8">≤ 8 字母（超短）</option>
+        <option value="10">≤ 10 字母</option>
+        <option value="12">≤ 12 字母</option>
+      </select>
+
+      <select id="sortSelect" class="ctrl" title="排序方式">
+        <option value="score">综合评分高 → 低</option>
+        <option value="rank">全网外链排名高 → 低</option>
+        <option value="years">历史建站最久</option>
+        <option value="length">字母最短优先</option>
+        <option value="newest">最新发现优先</option>
+      </select>
+
+      <button id="exportBtn" class="btn-ghost">导出 CSV</button>
+    </section>
+
+    <section class="table-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>域名 / 英文拆词（点域名复制）</th>
+              <th>综合分</th>
+              <th>全网外链排名</th>
+              <th>建站历史 / 曾用标题</th>
+              <th>快捷核验与注册</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr><td colspan="5" class="empty">正在加载最新验证清单...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span id="pagerInfo">-</span>
+        <div class="pager-btns">
+          <button id="prevBtn" class="btn-ghost">上一页</button>
+          <button id="nextBtn" class="btn-ghost">下一页</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>数据来源：Common Crawl 全网链接图谱、SnapNames 公开过期列表、Verisign/PIR 官方 RDAP、Wayback Machine（0 付费 API）。</span>
+      <span>域名实时变化，购买前请在注册商页确认价格。</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">已复制</div>
+
+  <script>
+    const PAGE_SIZE = 50;
+    let allDomains = [];
+    let filtered = [];
+    let currentTld = "all";
+    let currentPage = 1;
+
+    const $ = (id) => document.getElementById(id);
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtNum(n) {
+      return typeof n === "number" ? n.toLocaleString("en-US") : "-";
+    }
+
+    function fmtRank(r) {
+      if (!r) return { main: "待评级", sub: "近期过期源" };
+      if (r < 1_000_000) return { main: `Top ${(r / 1000).toFixed(0)}K`, sub: `#${fmtNum(r)}` };
+      return { main: `Top ${(r / 1_000_000).toFixed(2)}M`, sub: `#${fmtNum(r)}` };
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return { main: "-", sub: "" };
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return { main: iso, sub: "" };
+      const mins = Math.max(0, Math.floor((Date.now() - d.getTime()) / 60000));
+      let rel = "刚刚";
+      if (mins >= 60 * 24) rel = `${Math.floor(mins / 1440)} 天前`;
+      else if (mins >= 60) rel = `${Math.floor(mins / 60)} 小时前`;
+      else if (mins >= 1) rel = `${mins} 分钟前`;
+      const local = d.toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+      return { main: rel, sub: `${local} · 每 6 小时更新` };
+    }
+
+    function scoreClass(s) {
+      if (s >= 72) return "score-high";
+      if (s >= 54) return "score-mid";
+      return "score-low";
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
+    }
+
+    function copyDomain(d) {
+      navigator.clipboard?.writeText(d).then(() => showToast(`已复制 ${d}`)).catch(() => showToast(d));
+    }
+    window.copyDomain = copyDomain;
+
+    function applyFilters(resetPage = true) {
+      const q = $("searchInput").value.trim().toLowerCase();
+      const maxLen = Number($("lenFilter").value);
+      const sortBy = $("sortSelect").value;
+
+      filtered = allDomains.filter((item) => {
+        if (currentTld !== "all" && item.tld !== currentTld) return false;
+        if (item.length > maxLen) return false;
+        if (q) {
+          const hay = `${item.domain} ${(item.words || []).join(" ")} ${item.archive_title || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortBy === "rank") return (a.cc_rank || 9e9) - (b.cc_rank || 9e9) || b.score - a.score;
+        if (sortBy === "years") return (b.active_years || 0) - (a.active_years || 0) || (b.html_snapshots || 0) - (a.html_snapshots || 0);
+        if (sortBy === "length") return a.length - b.length || b.score - a.score;
+        if (sortBy === "newest") return String(b.found_at || "").localeCompare(String(a.found_at || "")) || b.score - a.score;
+        return (b.score || 0) - (a.score || 0) || (a.cc_rank || 9e9) - (b.cc_rank || 9e9);
+      });
+
+      if (resetPage) currentPage = 1;
+      renderTable();
+    }
+
+    function renderTable() {
+      const total = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const slice = filtered.slice(start, start + PAGE_SIZE);
+
+      $("pagerInfo").textContent = total
+        ? `共匹配 ${fmtNum(total)} 个域名 · 第 ${currentPage} / ${totalPages} 页`
+        : "没有符合当前筛选条件的域名";
+      $("prevBtn").disabled = currentPage <= 1;
+      $("nextBtn").disabled = currentPage >= totalPages;
+
+      if (!slice.length) {
+        $("tbody").innerHTML = `<tr><td colspan="5" class="empty">暂无符合条件的域名，试试放宽筛选条件。</td></tr>`;
+        return;
+      }
+
+      $("tbody").innerHTML = slice.map((item) => {
+        const rk = fmtRank(item.cc_rank);
+        const span = item.first_year && item.last_year
+          ? (item.first_year === item.last_year ? `${item.first_year}` : `${item.first_year}–${item.last_year}`)
+          : "有存档";
+        const wordsStr = (item.words || []).join(" · ");
+        const titleHtml = item.archive_title
+          ? `<div class="hist-title" title="${esc(item.archive_title)}">${esc(item.archive_title)}</div>`
+          : `<div class="hist-title">点击「档案馆」查看历史页面</div>`;
+
+        return `
+          <tr>
+            <td class="dom-cell">
+              <button class="dom-btn" onclick="copyDomain('${esc(item.domain)}')" title="点击复制域名">${esc(item.domain)}</button>
+              <div class="dom-meta">
+                <span class="word-chip">${esc(wordsStr)}</span>
+                <span>${item.length} 字母</span>
+              </div>
+            </td>
+            <td><span class="score-pill ${scoreClass(item.score)}">${item.score}</span></td>
+            <td>
+              <div class="rank-val">${esc(rk.main)}</div>
+              <div class="rank-sub">${esc(rk.sub)}</div>
+            </td>
+            <td>
+              <div class="hist-main">${esc(span)} · ${item.active_years || 1} 年（${item.html_snapshots || 0} 快照）</div>
+              ${titleHtml}
+            </td>
+            <td>
+              <div class="actions">
+                <a class="act buy" href="https://porkbun.com/checkout/search?q=${encodeURIComponent(item.domain)}" target="_blank" rel="noopener">原价查买</a>
+                <a class="act" href="https://web.archive.org/web/*/${encodeURIComponent(item.domain)}" target="_blank" rel="noopener">档案馆</a>
+                <a class="act" href="https://ahrefs.com/website-authority-checker/?input=${encodeURIComponent(item.domain)}" target="_blank" rel="noopener">查 DR</a>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function exportCsv() {
+      if (!filtered.length) return;
+      const header = ["domain", "tld", "length", "words", "score", "cc_rank", "first_year", "last_year", "active_years", "html_snapshots", "archive_title"];
+      const rows = [header.join(",")].concat(
+        filtered.map((x) =>
+          [
+            x.domain,
+            x.tld,
+            x.length,
+            (x.words || []).join(" "),
+            x.score,
+            x.cc_rank ?? "",
+            x.first_year ?? "",
+            x.last_year ?? "",
+            x.active_years ?? "",
+            x.html_snapshots ?? "",
+            `"${String(x.archive_title || "").replace(/"/g, '""')}"`,
+          ].join(",")
+        )
+      );
+      const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `expired-good-domains-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    async function init() {
+      $("searchInput").addEventListener("input", () => applyFilters(true));
+      $("lenFilter").addEventListener("change", () => applyFilters(true));
+      $("sortSelect").addEventListener("change", () => applyFilters(true));
+      $("exportBtn").addEventListener("click", exportCsv);
+      $("prevBtn").addEventListener("click", () => { currentPage--; renderTable(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      $("nextBtn").addEventListener("click", () => { currentPage++; renderTable(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+      $("tldFilter").querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          $("tldFilter").querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentTld = btn.dataset.tld;
+          applyFilters(true);
+        });
+      });
+
+      try {
+        const res = await fetch(`./data/domains.json?v=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+        const meta = payload.meta || {};
+        allDomains = payload.domains || [];
+
+        $("statAvail").textContent = fmtNum(meta.total_available ?? allDomains.length);
+        $("statAdded").textContent = `最近新增 +${fmtNum(meta.added_last_run ?? 0)}`;
+        $("statScanned").textContent = fmtNum(meta.total_scanned ?? 0);
+        $("statRuns").textContent = `自动巡检 ${fmtNum(meta.total_runs ?? 0)} 次`;
+        $("statRemoved").textContent = fmtNum(meta.total_removed_taken ?? 0);
+
+        const t = fmtTime(meta.updated_at);
+        $("statUpdated").textContent = t.main;
+        $("statUpdatedSub").textContent = t.sub || "每 6 小时自动巡检";
+
+        applyFilters(true);
+      } catch (err) {
+        $("tbody").innerHTML = `<tr><td colspan="5" class="empty">数据加载失败（${esc(err.message)}），请稍后刷新。</td></tr>`;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
