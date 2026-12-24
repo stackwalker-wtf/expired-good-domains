@@ -54,7 +54,7 @@ jobs:
           CC_SLICES: ${{ inputs.cc_slices_per_run || '1' }}
           MAX_WAYBACK: ${{ inputs.max_wayback || '160' }}
         run: |
-          python3 scripts/run.py \
+          python3 -u scripts/run.py \
             --state-dir state-data \
             --out-dir dist \
             --cc-slices-per-run "$CC_SLICES" \

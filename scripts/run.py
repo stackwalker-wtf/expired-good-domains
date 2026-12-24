@@ -21,7 +21,15 @@ from sources import (
     get_cc_schedule,
     stream_common_crawl,
 )
-from verify import batch_check_rdap, filter_dns_dead, vet_wayback
+from verify import (
+    PARKED_PATTERNS,
+    SPAM_PATTERNS,
+    _has_non_western_text,
+    batch_check_rdap,
+    filter_dns_dead,
+    is_placeholder_title,
+    vet_wayback,
+)
 from words import EnglishWordSplitter
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -127,7 +135,33 @@ async def run_pipeline(args: argparse.Namespace) -> None:
     print(f"[init] loaded wordlist: {len(splitter.rank)} common English words")
     print(f"[init] existing published domains: {len(existing_domains)}")
 
-    connector = aiohttp.TCPConnector(limit=40)
+    # ------------------------------------------------------------------
+    # 0. POLICY PRUNE: drop any previously published domains that fail tighter wordlist/spam rules
+    # ------------------------------------------------------------------
+    pruned_policy = 0
+    for d in list(existing_domains.keys()):
+        item = existing_domains[d]
+        sld = d.rsplit(".", 1)[0]
+        words = splitter.split(sld)
+        title = item.get("archive_title") or ""
+        if (
+            not words
+            or SPAM_PATTERNS.search(title)
+            or PARKED_PATTERNS.search(title)
+            or _has_non_western_text(title)
+        ):
+            existing_domains.pop(d, None)
+            recent_rejected[d] = today_iso
+            pruned_policy += 1
+            continue
+        item["words"] = list(words)
+        item["word_count"] = len(words)
+        if is_placeholder_title(title, d):
+            item["archive_title"] = ""
+    if pruned_policy:
+        print(f"[init] pruned {pruned_policy} previously published domains under stricter quality rules")
+
+    connector = aiohttp.TCPConnector(limit=50)
     headers = {"User-Agent": USER_AGENT, "Accept": "application/rdap+json, application/json"}
 
     removed_this_run = 0
@@ -247,7 +281,7 @@ async def run_pipeline(args: argparse.Namespace) -> None:
         # 5. WAYBACK HISTORY & ANTI-SPAM HYGIENE VETTING
         # ------------------------------------------------------------------
         wb_batch = available_cands[: args.max_wayback]
-        wb_sem = asyncio.Semaphore(4)
+        wb_sem = asyncio.Semaphore(6)
         reject_reasons: dict[str, int] = {}
 
         async def vet_one(cand: Candidate) -> tuple[Candidate, object]:
