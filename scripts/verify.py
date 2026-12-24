@@ -23,9 +23,11 @@ RDAP_ENDPOINTS = {
 SPAM_PATTERNS = re.compile(
     r"(?i)\b("
     r"casino|poker|slot\s*gacor|gacor|sbobet|togel|judi|bola\s*online|jackpot|roulette|blackjack|"
-    r"baccarat|betting|sportsbook|wager|lottery|lotto|bingo|gambl(?:e|ing)|"
+    r"baccarat|betting|sportsbook|wager|lottery|lotto|bingo|gambl(?:e|ing)|maxwin|slot\s*online|"
+    r"situs\s+judi|daftar\s+slot|link\s+vào|trang\s+chủ|nhà\s+cái|cá\s+cược|nổ\s+hũ|xổ\s+số|đá\s+gà|bắn\s+cá|"
     r"porn|porno|xxx|escort|erotic|fetish|milf|hentai|camgirl|adult\s*video|sex\s*chat|nude\s*girl|"
     r"viagra|cialis|levitra|kamagra|tramadol|xanax|buy\s*cheap\s*pills|online\s*pharmacy|"
+    r"magic\s+mushrooms?|psilocybin|shrooms?|buy\s+weed|thc\s+gummies|kratom|"
     r"payday\s*loan|essay\s*writing\s*service|buy\s*essays|cheap\s*replicas|cheap\s*sneakers|"
     r"ua\s*cheap\s*sneakers|replica\s*watches|replica\s*shoes|counterfeit|"
     r"crack\s+software|cracks|full\s+version\s+software|serial\s+key|license\s+key|"
@@ -39,9 +41,10 @@ SPAM_PATTERNS = re.compile(
 PARKED_PATTERNS = re.compile(
     r"(?i)("
     r"domain\s+(?:is\s+)?for\s+sale|website\s+is\s+for\s+sale|buy\s+this\s+domain|"
-    r"this\s+(?:domain|website)\s+(?:may\s+be|is)\s+for\s+sale|is\s+for\s+sale!|"
-    r"domain\s+(?:has\s+)?expired|domain\s+name\s+for\s+sale|inquire\s+about\s+this\s+domain|"
-    r"is\s+almost\s+here!|hugedomains|sedoparking|sedo\s+domain|afternic|dan\.com|bodis\.com|"
+    r"this\s+(?:domain|website)\s+(?:may\s+be|is)\s+for\s+sale|\bis\s+for\s+sale\b|"
+    r"domain\s+(?:has\s+)?expired|domain\s+name\s+(?:\S+\s+)?is\s+for\s+sale|"
+    r"inquire\s+about\s+this\s+domain|is\s+almost\s+here!|"
+    r"hugedomains|sedoparking|sedo\s+domain|afternic|dan\.com|bodis\.com|"
     r"parkingcrew|godaddy\s+domain|parked\s+free|coming\s+soon\s*[-|]\s*future\s+home|"
     r"default\s+web\s+site\s+page|website\s+coming\s+soon|account\s+suspended|"
     r"cgi-sys/suspendedpage|apache2\s+ubuntu\s+default|welcome\s+to\s+nginx|"
@@ -52,9 +55,10 @@ PARKED_PATTERNS = re.compile(
 PLACEHOLDER_TITLE_RE = re.compile(
     r"(?i)^("
     r"loading\.{0,3}|one\s+moment,?\s+please\.{0,3}|just\s+a\s+moment\.{0,3}|"
-    r"please\s+wait\.{0,3}|redirecting\.{0,3}|home|index|index\s+of\s*/?|"
-    r"untitled(\s+document|\s+page)?|404(\s+not\s+found)?|page\s+not\s+found|"
-    r"403\s+forbidden|access\s+denied|502\s+bad\s+gateway|error|welcome|"
+    r"please\s+wait\.{0,3}|redirecting\.{0,3}|coming\s+soon\.{0,3}|"
+    r"home|index|index\s+of\s*/?|untitled(\s+document|\s+page)?|"
+    r"404(\s+not\s+found)?|page\s+not\s+found|403\s+forbidden|access\s+denied|"
+    r"502\s+bad\s+gateway|error|welcome|.*site\s+disabled.*|.*account\s+suspended.*|"
     r"https?://\S+|www\.\S+"
     r")$"
 )
@@ -68,7 +72,9 @@ META_DESC_RE = re.compile(
     r'(?is)<meta[^>]+name=["\']description["\'][^>]+content=["\'](.*?)["\']|'
     r'<meta[^>]+content=["\'](.*?)["\'][^>]+name=["\']description["\']'
 )
-NON_LATIN_SCRIPT_RE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0400-\u04ff\u0600-\u06ff\u0e00-\u0e7f]")
+NON_LATIN_SCRIPT_RE = re.compile(
+    r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0400-\u04ff\u0600-\u06ff\u0e00-\u0e7f\u1ea0-\u1ef9]"
+)
 
 
 @dataclass
