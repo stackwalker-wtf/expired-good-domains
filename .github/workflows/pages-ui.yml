@@ -1,0 +1,45 @@
+name: Deploy Static Site Update
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["site/**"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "scan-and-pages"
+  cancel-in-progress: false
+
+jobs:
+  build-site:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Assemble site with latest state data
+        run: |
+          mkdir -p dist/data
+          cp -r site/* dist/
+          git fetch --depth=1 origin state
+          git show FETCH_HEAD:domains.json > dist/data/domains.json
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build-site
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

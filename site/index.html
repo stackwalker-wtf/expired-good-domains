@@ -5,23 +5,77 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Expired Good Domains — 免费原价英文老域名榜单</title>
   <meta name="description" content="纯 GitHub 全自动免费挖掘：仅限 .com/.net/.org、1-2 个常用英文词、官方注册库确认原价可买、互联网档案馆排雷的过期老域名。" />
+  <meta name="color-scheme" content="light dark" />
+  <script>try{const t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch{}</script>
   <style>
     :root {
       --bg: #f6f7f9;
       --surface: #ffffff;
       --surface-soft: #f9fafb;
+      --row-hover: #fafbfd;
       --text: #111827;
+      --text-sub: #374151;
       --muted: #6b7280;
       --border: #e5e7eb;
+      --border-row: #f1f3f5;
+      --border-hover: #9ca3af;
       --accent: #1d4ed8;
       --accent-soft: #eff6ff;
+      --accent-bd: #bfdbfe;
       --green: #047857;
       --green-soft: #ecfdf5;
+      --green-hover: #d1fae5;
       --green-bd: #a7f3d0;
-      --amber: #b45309;
-      --amber-soft: #fffbeb;
+      --toast-bg: #111827;
+      --toast-tx: #ffffff;
       --radius: 12px;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0d1117;
+        --surface: #151b23;
+        --surface-soft: #1b232e;
+        --row-hover: #1a222d;
+        --text: #e6edf3;
+        --text-sub: #c9d1d9;
+        --muted: #8b949e;
+        --border: #2b3440;
+        --border-row: #212832;
+        --border-hover: #4b5563;
+        --accent: #60a5fa;
+        --accent-soft: rgba(59, 130, 246, 0.14);
+        --accent-bd: rgba(96, 165, 250, 0.35);
+        --green: #34d399;
+        --green-soft: rgba(16, 185, 129, 0.14);
+        --green-hover: rgba(16, 185, 129, 0.24);
+        --green-bd: rgba(52, 211, 153, 0.35);
+        --toast-bg: #e6edf3;
+        --toast-tx: #0d1117;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0d1117;
+      --surface: #151b23;
+      --surface-soft: #1b232e;
+      --row-hover: #1a222d;
+      --text: #e6edf3;
+      --text-sub: #c9d1d9;
+      --muted: #8b949e;
+      --border: #2b3440;
+      --border-row: #212832;
+      --border-hover: #4b5563;
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-bd: rgba(96, 165, 250, 0.35);
+      --green: #34d399;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --green-hover: rgba(16, 185, 129, 0.24);
+      --green-bd: rgba(52, 211, 153, 0.35);
+      --toast-bg: #e6edf3;
+      --toast-tx: #0d1117;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -70,6 +124,11 @@
       font-size: 14px;
       color: var(--muted);
     }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
     .gh-link {
       font-size: 13px;
       font-weight: 600;
@@ -80,8 +139,10 @@
       padding: 8px 14px;
       border-radius: 9px;
       transition: border-color 0.15s;
+      cursor: pointer;
+      font-family: inherit;
     }
-    .gh-link:hover { border-color: #9ca3af; }
+    .gh-link:hover { border-color: var(--border-hover); }
 
     /* KPI Strip */
     .stats {
@@ -130,6 +191,8 @@
       padding: 8px 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
+      background: var(--surface-soft);
+      color: var(--text);
       font-size: 14px;
       font-family: inherit;
       outline: none;
@@ -211,11 +274,11 @@
     }
     td {
       padding: 12px 14px;
-      border-bottom: 1px solid #f1f3f5;
+      border-bottom: 1px solid var(--border-row);
       vertical-align: middle;
     }
     tr:last-child td { border-bottom: none; }
-    tbody tr:hover { background: #fafbfd; }
+    tbody tr:hover { background: var(--row-hover); }
 
     .dom-cell {
       min-width: 200px;
@@ -248,7 +311,7 @@
       padding: 0 6px;
       font-family: var(--mono);
       font-size: 11.5px;
-      color: #374151;
+      color: var(--text-sub);
     }
 
     .score-pill {
@@ -262,7 +325,7 @@
       font-size: 13px;
     }
     .score-high { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-bd); }
-    .score-mid { background: var(--accent-soft); color: var(--accent); border: 1px solid #bfdbfe; }
+    .score-mid { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-bd); }
     .score-low { background: var(--surface-soft); color: var(--muted); border: 1px solid var(--border); }
 
     .rank-val {
@@ -307,13 +370,13 @@
       background: var(--surface);
       transition: all 0.14s;
     }
-    .act:hover { border-color: #9ca3af; background: var(--surface-soft); }
+    .act:hover { border-color: var(--border-hover); background: var(--surface-soft); }
     .act.buy {
       background: var(--green-soft);
       border-color: var(--green-bd);
       color: var(--green);
     }
-    .act.buy:hover { background: #d1fae5; }
+    .act.buy:hover { background: var(--green-hover); }
 
     /* Pagination & Empty */
     .pager {
@@ -354,8 +417,8 @@
       bottom: 22px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
-      background: #111827;
-      color: #fff;
+      background: var(--toast-bg);
+      color: var(--toast-tx);
       font-size: 13px;
       font-weight: 600;
       padding: 8px 16px;
@@ -386,7 +449,10 @@
         <h1><span class="live-dot"></span>Expired Good Domains</h1>
         <p>纯 GitHub 全自动免费筛选 · 仅限 <strong>.com / .net / .org</strong> · 1～2 个常用英文词 · 官方注册库确认原价可买 · 档案馆排雷</p>
       </div>
-      <a class="gh-link" href="https://github.com/stackwalker-wtf/expired-good-domains" target="_blank" rel="noopener">GitHub 开源仓库 ↗</a>
+      <div class="header-actions">
+        <button id="themeBtn" class="gh-link" type="button" title="切换深色/浅色模式">主题</button>
+        <a class="gh-link" href="https://github.com/stackwalker-wtf/expired-good-domains" target="_blank" rel="noopener">GitHub 开源仓库 ↗</a>
+      </div>
     </header>
 
     <section class="stats">
@@ -647,7 +713,35 @@
       a.click();
     }
 
+    function initTheme() {
+      const saved = localStorage.getItem("theme");
+      const root = document.documentElement;
+      const mq = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function syncLabel() {
+        const mode = root.getAttribute("data-theme") || "auto";
+        const isDark = mode === "dark" || (mode === "auto" && mq.matches);
+        $("themeBtn").textContent = mode === "auto" ? (isDark ? "🌙 自动暗色" : "☀️ 自动浅色") : (isDark ? "🌙 暗色" : "☀️ 浅色");
+      }
+
+      if (saved === "dark" || saved === "light") {
+        root.setAttribute("data-theme", saved);
+      }
+      syncLabel();
+      mq.addEventListener?.("change", syncLabel);
+
+      $("themeBtn").addEventListener("click", () => {
+        const cur = root.getAttribute("data-theme") || "auto";
+        const isDarkNow = cur === "dark" || (cur === "auto" && mq.matches);
+        const next = isDarkNow ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        localStorage.setItem("theme", next);
+        syncLabel();
+      });
+    }
+
     async function init() {
+      initTheme();
       $("searchInput").addEventListener("input", () => applyFilters(true));
       $("lenFilter").addEventListener("change", () => applyFilters(true));
       $("sortSelect").addEventListener("change", () => applyFilters(true));
